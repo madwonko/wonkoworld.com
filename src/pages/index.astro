@@ -1,0 +1,151 @@
+---
+import "@fontsource/besley/500.css";
+import "@fontsource/besley/500-italic.css";
+import "@fontsource/besley/900.css";
+import "@fontsource/alegreya-sans/400.css";
+import "@fontsource/alegreya-sans/400-italic.css";
+import "@fontsource/alegreya-sans/700.css";
+import "@fontsource/alegreya-sans-sc/500.css";
+import "../styles/global.css";
+import Atlas from "../components/Atlas.astro";
+import Marker from "../components/Marker.astro";
+import { regions, sites, statusLabel } from "../data/sites";
+import { gridRef, regionGlyph } from "../lib/atlas";
+
+const count = (status: string) => sites.filter((site) => site.status === status).length;
+const lead = sites[0];
+const description = "A map of everything MadWonko has built: radio, bands, instrument building, network tools, role-playing projects, and more.";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Survey Atlas of Wonkoworld</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content="The Survey Atlas of Wonkoworld" />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://wonkoworld.com/" />
+    <meta name="theme-color" content="#0b3d39" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <a class="skip" href="#gazetteer">Skip the map and go to the list of places</a>
+
+    <main>
+      <section class="plate" id="plate" aria-labelledby="atlas-title">
+        <div class="cartouche">
+          <h1 id="atlas-title">The Survey Atlas of Wonkoworld</h1>
+          <p>
+            A true and mostly accurate map of everything MadWonko has built:{" "}
+            {count("live")} live sites, {count("development")} in development, {count("workshop")} tools in the workshop, and {count("survey")} places still under survey.
+          </p>
+          <nav aria-label="On this page">
+            <a href="#gazetteer">Gazetteer</a>
+            <a href="#notes">Surveyor's notes</a>
+            <a href="https://github.com/madwonko">GitHub</a>
+          </nav>
+        </div>
+
+        <aside class="note" aria-label="Selected place" data-status={lead.status}>
+          <h2 data-note="name">{lead.name}</h2>
+          <p class="note-summary" data-note="summary">{lead.summary}</p>
+          <p class="note-status">
+            <Marker status="live" /><Marker status="development" /><Marker status="survey" /><Marker status="workshop" />
+            <span data-note="status">{statusLabel[lead.status]}</span>
+          </p>
+        </aside>
+
+        <Atlas layout="wide" />
+        <Atlas layout="tall" />
+      </section>
+
+      <section class="gazetteer" id="gazetteer" aria-labelledby="gazetteer-title">
+        <h2 id="gazetteer-title">Gazetteer</h2>
+        {regions.map((region) => (
+          <section class="region" aria-labelledby={`region-${region.id}`}>
+            <header>
+              <svg class:list={["region-glyph", regionGlyph(region.id).fill && "region-glyph-fill"]} viewBox="-18 -20 36 32" aria-hidden="true"><path d={regionGlyph(region.id).d}></path></svg>
+              <h3 id={`region-${region.id}`}>{region.name}</h3>
+              <p>{region.blurb}</p>
+            </header>
+            <ul>
+              {sites.filter((site) => site.region === region.id).map((site) => (
+                <li class={`entry entry-${site.status}`}>
+                  <button class="ref" type="button" data-show={site.slug} aria-label={`Show ${site.name} on the map`}>
+                    <span class="ref-wide">{gridRef(site, "wide")}</span>
+                    <span class="ref-tall">{gridRef(site, "tall")}</span>
+                  </button>
+                  <div class="entry-name">
+                    {site.href ? <a href={site.href}>{site.name}</a> : <span>{site.name}</span>}
+                  </div>
+                  <p class="entry-summary">{site.summary}</p>
+                  <p class="entry-status"><Marker status={site.status} />{statusLabel[site.status]}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </section>
+
+      <section class="notes" id="notes" aria-labelledby="notes-title">
+        <h2 id="notes-title">Surveyor's notes</h2>
+        <div class="notes-body">
+          <div class="notes-lead-block"><p>MadWonko builds things that connect other things.</p></div>
+          <div>
+          <p>
+            Sometimes that's music moving through a radio transmitter at night. Sometimes it's a small piece of
+            software that quietly stops a recurring problem from coming back. DJ, sysadmin, luthier-in-progress, and
+            RPG worldbuilder. Different outputs, same instinct.
+          </p>
+          <p>If it doesn't exist, make it. If it exists but isn't weird enough, make it again.</p>
+          </div>
+          <p class="contact">
+            Reach the surveyor at <a href="https://github.com/madwonko">github.com/madwonko</a>
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="colophon">
+      <p>MadWonko</p>
+      <p>Bugs are features. Features are bugs. Everything is probably fine.</p>
+    </footer>
+
+    <script is:inline define:vars={{ places: Object.fromEntries(sites.map((site) => [site.slug, { name: site.name, summary: site.summary, status: statusLabel[site.status], kind: site.status }])), firstPlace: lead.slug }}>
+      const plate = document.getElementById("plate");
+      const fields = Object.fromEntries([...plate.querySelectorAll("[data-note]")].map((el) => [el.dataset.note, el]));
+
+      function select(slug) {
+        const place = places[slug];
+        if (!place) return;
+        plate.querySelectorAll(".is-active").forEach((el) => el.classList.remove("is-active"));
+        plate.querySelectorAll(`[data-route="${slug}"], [data-place="${slug}"]`).forEach((el) => el.classList.add("is-active"));
+        for (const key of ["name", "summary", "status"]) fields[key].textContent = place[key];
+        plate.querySelector(".note").dataset.status = place.kind;
+      }
+
+      const placeFrom = (event) => event.target.closest?.("[data-place]")?.dataset.place;
+      for (const type of ["pointerover", "focusin"]) {
+        plate.addEventListener(type, (event) => {
+          const slug = placeFrom(event);
+          if (slug) select(slug);
+        });
+      }
+
+      document.addEventListener("click", (event) => {
+        const slug = event.target.closest?.("[data-show]")?.dataset.show;
+        if (!slug) return;
+        select(slug);
+        const marker = [...plate.querySelectorAll(`[data-place="${slug}"] .marker`)].find((el) => el.getClientRects().length);
+        const fits = plate.offsetHeight <= innerHeight;
+        const target = fits ? plate.getBoundingClientRect().top : marker.getBoundingClientRect().top - innerHeight / 2;
+        scrollTo({ top: Math.max(0, scrollY + target) });
+      });
+
+      select(firstPlace);
+    </script>
+  </body>
+</html>

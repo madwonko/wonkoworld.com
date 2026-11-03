@@ -1,0 +1,169 @@
+---
+import { isIsle, regions, sites, type Layout } from "../data/sites";
+import { buildMap } from "../lib/atlas";
+
+interface Props {
+  layout: Layout;
+}
+
+const { layout } = Astro.props;
+const map = buildMap(layout);
+const id = (name: string) => `${layout}-${name}`;
+const margin = 16;
+const legend = layout === "wide" ? { x: 72, y: 436, size: 21 } : { x: 66, y: 2000, size: 27 };
+const legendRow = legend.size * 1.75;
+const legendWidth = layout === "wide" ? 340 : 480;
+---
+
+<svg class={`map map-${layout}`} viewBox={`0 ${map.top} ${map.width} ${map.height}`} role="group" aria-label="Map of everything MadWonko has built. The gazetteer below lists the same places.">
+  <defs>
+    <clipPath id={id("coast")}><path d={map.coastPath}></path></clipPath>
+    <clipPath id={id("island")}><path d={map.islandPath}></path></clipPath>
+    {map.routes.map((route) => (
+      <mask id={id(`route-${route.slug}`)} maskUnits="userSpaceOnUse" x="0" y={map.top} width={map.width} height={map.height}>
+        <path class="route-reveal" data-route={route.slug} d={route.d} pathLength="1"></path>
+      </mask>
+    ))}
+    {map.regionLabels.map((label) => <path id={id(`region-${label.region}`)} d={label.path}></path>)}
+    {map.waterLabels.map((label, i) => <path id={id(`water-${i}`)} d={label.path}></path>)}
+  </defs>
+
+  <rect class="sea" y={map.top} width={map.width} height={map.height}></rect>
+
+  <g class="waterlines" stroke-linejoin="round">
+    {[64, 46, 30, 16].map((width) => (
+      <>
+        <path class="waterline" d={map.landPath} stroke-width={width + 2.5}></path>
+        <path class="waterline-gap" d={map.landPath} stroke-width={width}></path>
+      </>
+    ))}
+  </g>
+  <g class="graticule graticule-sea">
+    {map.columns.slice(1).map((c) => <line x1={c * map.gridSize} x2={c * map.gridSize} y1={map.top + margin} y2={map.top + map.height - margin}></line>)}
+    {map.rows.slice(1).map((r) => <line y1={map.top + r * map.gridSize} y2={map.top + r * map.gridSize} x1={margin} x2={map.width - margin}></line>)}
+  </g>
+  <g class="soundings" aria-hidden="true" font-size={layout === "wide" ? 16 : 22}>
+    {map.soundings.map((sounding) => <text x={sounding.x} y={sounding.y}>{sounding.depth}</text>)}
+  </g>
+  <path class="land" d={map.landPath}></path>
+
+  <g clip-path={`url(#${id("coast")})`}>
+    <path class="contour" d={map.coastPath} stroke-width="88"></path>
+    <path class="lowland" d={map.coastPath} stroke-width="85"></path>
+    <path class="contour" d={map.coastPath} stroke-width="46"></path>
+    <path class="lowland-low" d={map.coastPath} stroke-width="43"></path>
+    {map.riverPaths.map((d) => <path class="river" d={d}></path>)}
+    {map.roadPaths.map((d) => <path class="road" d={d}></path>)}
+    {map.borderPaths.map((d) => <path class="border" d={d}></path>)}
+    <path class="terrain terrain-trees" d={map.terrainPaths.trees}></path>
+    <path class="terrain" d={map.terrainPaths.masts}></path>
+    <path class="terrain" d={map.terrainPaths.peaks}></path>
+    <path class="terrain" d={map.terrainPaths.wires}></path>
+  </g>
+
+  <g clip-path={`url(#${id("island")})`}>
+    <path class="contour" d={map.islandPath} stroke-width="50"></path>
+    <path class="lowland" d={map.islandPath} stroke-width="47"></path>
+    <path class="contour" d={map.islandPath} stroke-width="26"></path>
+    <path class="lowland-low" d={map.islandPath} stroke-width="23"></path>
+  </g>
+  <path class="terrain" d={map.islandTowers}></path>
+  {map.seaLanes.map((d) => <path class="sea-lane" d={d}></path>)}
+  <path class="sea-mark" d={map.seaMarks.scales}></path>
+  <path class="sea-mark" d={map.seaMarks.boat}></path>
+
+  <g class="graticule graticule-land" clip-path={`url(#${id("coast")})`}>
+    {map.columns.slice(1).map((c) => <line x1={c * map.gridSize} x2={c * map.gridSize} y1={map.top + margin} y2={map.top + map.height - margin}></line>)}
+    {map.rows.slice(1).map((r) => <line y1={map.top + r * map.gridSize} y2={map.top + r * map.gridSize} x1={margin} x2={map.width - margin}></line>)}
+  </g>
+
+  {map.regionLabels.map((label) => (
+    <text class="region-label" font-size={label.size}>
+      <textPath href={`#${id(`region-${label.region}`)}`} startOffset="50%" text-anchor="middle">
+        {regions.find((region) => region.id === label.region)?.name}
+      </textPath>
+    </text>
+  ))}
+  {map.waterLabels.map((label, i) => (
+    <text class:list={[label.voice === "region" ? "isle-label" : "water-label"]} font-size={label.size}>
+      <textPath href={`#${id(`water-${i}`)}`} startOffset="50%" text-anchor="middle">{label.text}</textPath>
+    </text>
+  ))}
+
+  <g class="base" transform={`translate(${map.base[0]} ${map.base[1]})`}>
+    <path d="M0-10L9 7H-9Z"></path>
+    <circle r="2" cy="2"></circle>
+    <text x="14" y="-9" font-size={map.nameSize * 0.68}>Survey base</text>
+  </g>
+
+  <g class="harbour" transform={`translate(${map.harbour[0]} ${map.harbour[1]})`} aria-hidden="true">
+    <path d="M0-8V7M-6 2Q-5 7 0 7T6 2M-4-4H4"></path>
+    <circle r="2.4" cy="-10"></circle>
+  </g>
+
+  {map.routes.map((route) => (
+    <g class="route" data-route={route.slug} mask={`url(#${id(`route-${route.slug}`)})`}>
+      <path class="route-casing" d={route.d}></path>
+      <path class="route-line" d={route.d}></path>
+    </g>
+  ))}
+
+  {sites.map((site) => {
+    const [x, y] = site.at[layout];
+    const onWater = isIsle(site);
+    const { box, textX, hasKind, kindSize, kindY } = map.labels[site.slug];
+    const body = (
+      <>
+        <rect class="hit" x={box[0]} y={box[1]} width={box[2]} height={box[3]} rx="3"></rect>
+        <g class={`marker marker-${site.status}`} transform={`translate(${x} ${y})`}>
+          {site.status === "live" && (<><circle r="9"></circle><circle class="marker-core" r="3.6"></circle></>)}
+          {site.status === "development" && <circle r="9"></circle>}
+          {site.status === "survey" && <path d="M-7-7L7 7M7-7L-7 7"></path>}
+          {site.status === "workshop" && <path d="M0-9L9 7H-9Z"></path>}
+        </g>
+        <text class="place-name" x={textX} y={y + map.nameSize * 0.34} font-size={map.nameSize}>{site.name}</text>
+        {hasKind && <text class="place-kind" x={textX} y={kindY} font-size={kindSize}>{site.kind}</text>}
+      </>
+    );
+    return site.href ? (
+      <a class:list={["place", "place-live", onWater && "on-water"]} href={site.href} data-place={site.slug}>{body}</a>
+    ) : (
+      <g class:list={["place", `place-${site.status}`, onWater && "on-water"]} data-place={site.slug}>{body}</g>
+    );
+  })}
+
+  <g class="legend" transform={`translate(${legend.x} ${legend.y})`} font-size={legend.size}>
+    <rect class="legend-ground" x="-14" y={-legend.size * 1.2} width={legendWidth} height={legendRow * 5.1}></rect>
+    <g transform={`translate(10 0)`} class="marker marker-live"><circle r="9"></circle><circle class="marker-core" r="3.6"></circle></g>
+    <text x="34" y={legend.size * 0.34}><tspan class="legend-term">Settled.</tspan> Live, go ahead.</text>
+    <g transform={`translate(10 ${legendRow})`} class="marker marker-development"><circle r="9"></circle></g>
+    <text x="34" y={legendRow + legend.size * 0.34}><tspan class="legend-term">In development.</tspan> Not open yet.</text>
+    <g transform={`translate(10 ${legendRow * 2})`} class="marker marker-survey"><path d="M-7-7L7 7M7-7L-7 7"></path></g>
+    <text x="34" y={legendRow * 2 + legend.size * 0.34}><tspan class="legend-term">Under survey.</tspan> No site yet.</text>
+    <g transform={`translate(10 ${legendRow * 3})`} class="marker marker-workshop"><path d="M0-9L9 7H-9Z"></path></g>
+    <text x="34" y={legendRow * 3 + legend.size * 0.34}><tspan class="legend-term">Workshop.</tspan> No public road.</text>
+    <g transform={`translate(0 ${legendRow * 3.9})`}>
+      <path class="scale-bar" d="M0 0H42V8H0ZM84 0H126V8H84Z"></path>
+      <path class="scale-frame" d="M0 0H168V8H0Z"></path>
+      <text x="180" y="9" font-size={legend.size * 0.82}>1 idea = 3 late nights</text>
+    </g>
+  </g>
+
+  <g class="compass" transform={layout === "wide" ? "translate(470 610)" : "translate(668 2086)"}>
+    <circle r="44"></circle>
+    <path class="compass-light" d="M0-58L12-12L58 0L12 12L0 58L-12 12L-58 0L-12-12Z"></path>
+    <path class="compass-dark" d="M0-58L0 0L-58 0L-12-12ZM58 0L0 0L0 58L12 12Z"></path>
+    <text y="-64" text-anchor="middle" font-size="19">N</text>
+  </g>
+
+  <g class="grid-labels" font-size={layout === "wide" ? 18 : 25}>
+    {map.columns.map((c) => <text x={c * map.gridSize + map.gridSize / 2} y={map.top + margin + 26} text-anchor="middle">{String.fromCharCode(65 + c)}</text>)}
+    {map.rows.map((r) => <text x={margin + 16} y={map.top + Math.min(r * map.gridSize + map.gridSize / 2, map.height - 30)} text-anchor="middle">{r + 1}</text>)}
+  </g>
+
+  <text class="imprint" x={map.width - margin - 18} y={map.top + map.height - margin - 12} text-anchor="end" font-size={layout === "wide" ? 16 : 22}>Plate I. Surveyed November 2026.</text>
+
+  <rect class="neatline-base" x={margin / 2} y={map.top + margin / 2} width={map.width - margin} height={map.height - margin}></rect>
+  <rect class="neatline-dash" x={margin / 2} y={map.top + margin / 2} width={map.width - margin} height={map.height - margin} stroke-dasharray={`${map.gridSize / 2} ${map.gridSize / 2}`}></rect>
+  <rect class="neatline-inner" x={margin} y={map.top + margin} width={map.width - margin * 2} height={map.height - margin * 2}></rect>
+</svg>

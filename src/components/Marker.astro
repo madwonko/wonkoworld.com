@@ -1,0 +1,16 @@
+---
+import type { Status } from "../data/sites";
+
+interface Props {
+  status: Status;
+}
+
+const { status } = Astro.props;
+---
+
+<svg class={`marker-icon marker marker-${status}`} viewBox="-12 -12 24 24" aria-hidden="true">
+  {status === "live" && (<><circle r="9"></circle><circle class="marker-core" r="3.6"></circle></>)}
+  {status === "development" && <circle r="9"></circle>}
+  {status === "survey" && <path d="M-7-7L7 7M7-7L-7 7"></path>}
+  {status === "workshop" && <path d="M0-9L9 7H-9Z"></path>}
+</svg>
