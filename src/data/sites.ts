@@ -48,7 +48,17 @@ export const sites: Site[] = [
     summary: "RadioPeng's live show and podcast. Music talk, musician gossip, and industry dirt.",
     status: "live",
     region: "signal",
-    at: { wide: [800, 345], tall: [120, 720] },
+    at: { wide: [680, 345], tall: [120, 720] },
+  },
+  {
+    slug: "wonkomusic",
+    name: "WonkoMusic",
+    href: "https://wonkomusic.com",
+    kind: "Music and audio",
+    summary: "Recordings, studio notes, gear in real use, and small audio tools that actually make noise.",
+    status: "live",
+    region: "signal",
+    at: { wide: [844, 205], tall: [200, 777] },
   },
   {
     slug: "gigg",
