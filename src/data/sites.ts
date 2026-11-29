@@ -38,7 +38,7 @@ export const sites: Site[] = [
     summary: "Independent internet radio station. Weird signals for difficult ears.",
     status: "live",
     region: "signal",
-    at: { wide: [700, 235], tall: [95, 610] },
+    at: { wide: [700, 235], tall: [95, 645] },
   },
   {
     slug: "wonkos-hole",
@@ -59,6 +59,16 @@ export const sites: Site[] = [
     status: "live",
     region: "signal",
     at: { wide: [844, 205], tall: [200, 777] },
+  },
+  {
+    slug: "radiofoundry",
+    name: "RadioFoundry",
+    href: "https://radiofoundry.dev",
+    kind: "Tools for radio",
+    summary: "Small, practical tools for people who run internet radio stations, tested on RadioPeng first. First up: Pulse, free stream monitoring.",
+    status: "live",
+    region: "signal",
+    at: { wide: [900, 275], tall: [110, 575] },
   },
   {
     slug: "gigg",
