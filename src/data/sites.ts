@@ -143,7 +143,7 @@ export const sites: Site[] = [
     summary: "Home of the IT work. Focused tools for operators who want useful signal, clear alerts, and less dashboard noise.",
     status: "live",
     region: "wired",
-    at: { wide: [1240, 540], tall: [515, 1100] },
+    at: { wide: [1255, 522], tall: [515, 1100] },
   },
   {
     slug: "printmonitor",
@@ -153,7 +153,7 @@ export const sites: Site[] = [
     summary: "Printer monitoring for networks, over SNMP, at prntr.org. In development and not yet accepting customers.",
     status: "development",
     region: "wired",
-    at: { wide: [1225, 596], tall: [465, 1040] },
+    at: { wide: [1225, 576], tall: [465, 1040] },
   },
   {
     slug: "snmp-scanner",
@@ -162,7 +162,7 @@ export const sites: Site[] = [
     summary: "Scans a network range for SNMP devices, from the command line or a dashboard.",
     status: "workshop",
     region: "wired",
-    at: { wide: [1210, 652], tall: [500, 1160] },
+    at: { wide: [1210, 630], tall: [500, 1160] },
   },
   {
     slug: "alertmanager",
@@ -171,7 +171,7 @@ export const sites: Site[] = [
     summary: "Sends popup alerts from a web page to computers on the network, and shows who clicked OK.",
     status: "workshop",
     region: "wired",
-    at: { wide: [1170, 720], tall: [490, 1220] },
+    at: { wide: [1175, 684], tall: [490, 1220] },
   },
   {
     slug: "netmonitor",
