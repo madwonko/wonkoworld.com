@@ -62,7 +62,7 @@ const specs: Record<Layout, LayoutSpec> = {
     ],
     base: [1040, 435],
     harbour: [1120, 738],
-    island: [[515, 850], [640, 818], [800, 830], [950, 820], [1025, 860], [1022, 935], [880, 972], [680, 982], [525, 972]],
+    island: [[515, 850], [640, 818], [800, 830], [950, 820], [1012, 860], [1008, 935], [880, 972], [680, 982], [525, 972]],
     terrain: {
       signal: { rect: [590, 110, 380, 255], count: 13 },
       bands: { rect: [1078, 100, 432, 300], count: 26 },
@@ -78,7 +78,7 @@ const specs: Record<Layout, LayoutSpec> = {
     ],
     waterLabels: [
       { text: "The Sea of Unfinished Business", path: "M 52 706 Q 240 728 445 702", size: 21 },
-      { text: "The Isle of Reasonable Doubt", path: "M 1080 868 Q 1245 850 1420 874", size: 15.5, voice: "region" },
+      { text: "The Isles of Reasonable Doubt", path: "M 1300 932 Q 1440 922 1590 934", size: 15.5, voice: "region" },
       { text: "The Slow Isle", path: "M 1370 838 Q 1450 848 1545 834", size: 15.5, voice: "region" },
       { text: "Bay of Bugs", path: "M 470 410 Q 545 395 625 420", size: 21 },
     ],
@@ -128,8 +128,8 @@ const specs: Record<Layout, LayoutSpec> = {
       { region: "rpg", path: "M 120 1715 Q 400 1668 695 1722", size: 25 },
     ],
     waterLabels: [
-      { text: "The Sea of Unfinished Business", path: "M 90 1570 Q 410 1625 720 1565", size: 28 },
-      { text: "The Isle of Reasonable Doubt", path: "M 24 1444 Q 205 1458 410 1440", size: 19, voice: "region" },
+      { text: "The Sea of Unfinished Business", path: "M 90 1576 Q 410 1631 720 1571", size: 28 },
+      { text: "The Isles of Reasonable Doubt", path: "M 24 1541 Q 205 1555 410 1537", size: 19, voice: "region" },
       { text: "The Slow Isle", path: "M 455 1442 Q 560 1454 700 1440", size: 19, voice: "region" },
     ],
     keepClear: [
@@ -314,7 +314,7 @@ export function buildMap(layout: Layout) {
       scatter(layout === "wide" ? [860, 942, 130, 18] : [460, 1905, 220, 25], 3, 40, (p) => insidePolygon(p, island), rng),
     ),
     seaMarks: {
-      scales: layout === "wide" ? glyphs.scales(1305, 906, 1) : glyphs.scales(352, 1392, 1.25),
+      scales: layout === "wide" ? glyphs.scales(1530, 900, 1) : glyphs.scales(356, 1400, 1.25),
       boat: layout === "wide" ? glyphs.boat(1558, 782, 1) : glyphs.boat(730, 1388, 1.25),
     },
     soundings: soundings(
@@ -324,8 +324,8 @@ export function buildMap(layout: Layout) {
         ...clear,
         [0, 0, layout === "wide" ? 505 : 0, spec.top + spec.height],
         ...(layout === "wide"
-          ? ([[480, 850, 640, 125], [1150, 925, 450, 75], [420, 0, 100, 60], [1360, 815, 190, 45], [1270, 880, 70, 60], [1075, 845, 320, 40], [1535, 750, 50, 55]] as Rect[])
-          : ([[40, 1550, 720, 90], [340, 2210, 460, 50], [30, 1420, 720, 45], [320, 1370, 70, 50], [700, 1365, 60, 50]] as Rect[])),
+          ? ([[480, 850, 640, 125], [1150, 925, 450, 75], [420, 0, 100, 60], [1360, 815, 190, 45], [1495, 880, 70, 40], [1300, 910, 290, 40], [1535, 750, 50, 55]] as Rect[])
+          : ([[40, 1550, 720, 90], [340, 2210, 460, 50], [30, 1420, 720, 45], [30, 1510, 390, 45], [320, 1370, 70, 50], [700, 1365, 60, 50]] as Rect[])),
       ],
       rng,
     ),

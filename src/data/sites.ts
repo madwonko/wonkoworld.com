@@ -23,7 +23,7 @@ export const regions: { id: RegionId; name: string; blurb: string }[] = [
   { id: "fret", name: "The Fretwood", blurb: "Where trees become instruments." },
   { id: "wired", name: "The Wired Marches", blurb: "Decimetric territory. Small tools that stop recurring problems from coming back." },
   { id: "rpg", name: "The Campaign Isle", blurb: "Role-playing tools, because every world needs paperwork. No road, by design." },
-  { id: "logic", name: "The Isle of Reasonable Doubt", blurb: "For an internet full of confident arguments." },
+  { id: "logic", name: "The Isles of Reasonable Doubt", blurb: "For an internet full of confident arguments." },
   { id: "travel", name: "The Slow Isle", blurb: "Sicily, at the pace of real life." },
 ];
 
@@ -245,7 +245,27 @@ export const sites: Site[] = [
     summary: "Logical fallacies and thinking tools, including how to steelman before you criticize.",
     status: "live",
     region: "logic",
-    at: { wide: [1070, 908], tall: [60, 1385] },
+    at: { wide: [1070, 872], tall: [105, 1380] },
+  },
+  {
+    slug: "unapologetic-atheism",
+    name: "Unapologetic Atheism",
+    href: "https://unapologeticatheism.org",
+    kind: "Positive atheism",
+    summary: "Living a meaningful, ethical life without religion, and clear answers to the common arguments for God.",
+    status: "live",
+    region: "logic",
+    at: { wide: [1304, 872], tall: [450, 1500] },
+  },
+  {
+    slug: "loon-registrar",
+    name: "The Loon Registrar",
+    href: "https://loonregistrar.com",
+    kind: "Register of bad claims",
+    summary: "An official register of religious statements that don't hold up. Exact quotes, with sources.",
+    status: "live",
+    region: "logic",
+    at: { wide: [1058, 936], tall: [85, 1485] },
   },
   {
     slug: "no-rush-travels",
